@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}Catálogo - MusicPro{% endblock %}
+{% block content %}
+<div class="flex flex-wrap justify-between items-center gap-4 mb-6">
+    <div>
+        <h1 class="text-2xl font-bold text-slate-900">Catálogo de Instrumentos y Audio</h1>
+        <p class="text-sm text-slate-500">Agrega productos al carrito y realiza tu compra en línea</p>
+    </div>
+    <div class="flex items-center gap-3">
+        <form method="GET" class="flex gap-2">
+            <input type="text" name="q" value="{{ q }}" placeholder="Buscar por nombre o SKU..." class="px-3 py-2 border border-purple-200 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-purple-500">
+            <button type="submit" class="bg-[#2b174d] hover:bg-[#3b1d6e] text-white px-3 py-2 rounded-lg text-sm transition">Buscar</button>
+        </form>
+        <a href="{% url 'ver_carrito' %}" class="bg-gradient-to-r from-purple-600 to-fuchsia-600 hover:from-purple-700 hover:to-fuchsia-700 text-white px-4 py-2 rounded-lg text-sm font-semibold shadow-sm transition">
+            Ver Carrito ({{ total_items }})
+        </a>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    {% for p in productos %}
+    <div class="bg-white rounded-xl shadow-sm shadow-purple-900/5 border border-purple-200/70 p-5 flex flex-col justify-between">
+        <div>
+            <div class="flex justify-between items-center">
+                <span class="text-xs font-semibold uppercase tracking-wider bg-purple-100 text-purple-700 px-2.5 py-0.5 rounded">{{ p.sku }}</span>
+                <span class="text-xs text-slate-500">{{ p.categoria.nombre|default:"General" }}</span>
+            </div>
+            <h2 class="text-lg font-bold text-slate-900 mt-2">{{ p.nombre }}</h2>
+            <p class="text-sm text-slate-600 mt-1">{{ p.descripcion }}</p>
+        </div>
+        <div class="mt-4 pt-4 border-t border-purple-100">
+            <div class="flex justify-between items-center mb-3">
+                <span class="text-lg font-extrabold text-slate-900">${{ p.precio }}</span>
+                <span class="text-xs font-medium px-2.5 py-1 rounded {% if p.stock > 0 %}bg-purple-50 text-purple-700{% else %}bg-rose-100 text-rose-700{% endif %}">
+                    Stock: {{ p.stock }}
+                </span>
+            </div>
+            {% if p.stock > 0 %}
+                <a href="{% url 'agregar_carrito' p.id %}" class="block text-center w-full bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-700 hover:to-violet-700 text-white py-2 rounded-lg text-sm font-medium shadow-sm transition">
+                    Agregar al Carrito
+                </a>
+            {% else %}
+                <button disabled class="w-full bg-slate-200 text-slate-500 py-2 rounded-lg text-sm font-medium cursor-not-allowed">
+                    Agotado
+                </button>
+            {% endif %}
+        </div>
+    </div>
+    {% empty %}
+    <p class="text-slate-500">No hay productos registrados.</p>
+    {% endfor %}
+</div>
+{% endblock %}

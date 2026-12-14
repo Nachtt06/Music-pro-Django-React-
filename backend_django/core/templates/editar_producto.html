@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Editar Producto - MusicPro{% endblock %}
+{% block content %}
+<div class="max-w-lg mx-auto bg-white p-6 rounded-xl border border-purple-200/80 shadow-sm">
+    <h1 class="text-xl font-bold mb-4 text-slate-900">Editar Producto #{{ producto.id }}</h1>
+    <form method="POST" class="space-y-4">
+        {% csrf_token %}
+        <div>
+            <label class="block text-sm font-medium">SKU</label>
+            <input type="text" name="sku" value="{{ producto.sku }}" required class="mt-1 w-full px-3 py-2 border border-purple-200 rounded-lg">
+        </div>
+        <div>
+            <label class="block text-sm font-medium">Nombre</label>
+            <input type="text" name="nombre" value="{{ producto.nombre }}" required class="mt-1 w-full px-3 py-2 border border-purple-200 rounded-lg">
+        </div>
+        <div>
+            <label class="block text-sm font-medium">Descripción</label>
+            <input type="text" name="descripcion" value="{{ producto.descripcion }}" class="mt-1 w-full px-3 py-2 border border-purple-200 rounded-lg">
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+            <div>
+                <label class="block text-sm font-medium">Precio</label>
+                <input type="number" name="precio" value="{{ producto.precio }}" required class="mt-1 w-full px-3 py-2 border border-purple-200 rounded-lg">
+            </div>
+            <div>
+                <label class="block text-sm font-medium">Stock</label>
+                <input type="number" name="stock" value="{{ producto.stock }}" required class="mt-1 w-full px-3 py-2 border border-purple-200 rounded-lg">
+            </div>
+        </div>
+        <div>
+            <label class="block text-sm font-medium">Categoría</label>
+            <select name="categoria" class="mt-1 w-full px-3 py-2 border border-purple-200 rounded-lg bg-white">
+                <option value="">Sin categoría</option>
+                {% for c in categorias %}
+                    <option value="{{ c.id }}" {% if producto.categoria_id == c.id %}selected{% endif %}>{{ c.nombre }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="flex gap-2">
+            <button type="submit" class="bg-gradient-to-r from-purple-600 to-violet-600 text-white px-4 py-2 rounded-lg text-sm font-semibold">Guardar Cambios</button>
+            <a href="{% url 'gestion_inventario' %}" class="bg-purple-100 text-purple-900 px-4 py-2 rounded-lg text-sm">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

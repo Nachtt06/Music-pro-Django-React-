@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Iniciar Sesión - MusicPro{% endblock %}
+{% block content %}
+<div class="max-w-md mx-auto bg-white p-8 rounded-xl shadow-md shadow-purple-900/5 border border-purple-200/80 mt-8">
+    <h1 class="text-2xl font-bold text-slate-900 mb-2">Acceso al Sistema</h1>
+    <p class="text-sm text-slate-500 mb-6">Admin: <strong class="text-purple-700">admin</strong> / <strong class="text-purple-700">123</strong> · Cliente: <strong class="text-purple-700">cliente1</strong> / <strong class="text-purple-700">123</strong></p>
+
+    {% if error %}
+        <div class="mb-4 bg-rose-50 border border-rose-300 text-rose-700 px-4 py-3 rounded">
+            {{ error }}
+        </div>
+    {% endif %}
+
+    <form method="POST" class="space-y-4">
+        {% csrf_token %}
+        <div>
+            <label for="username" class="block text-sm font-medium text-slate-700">Usuario o Email</label>
+            <input id="username" name="username" type="text" required class="mt-1 w-full px-3 py-2 border border-purple-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500">
+        </div>
+        <div>
+            <label for="password" class="block text-sm font-medium text-slate-700">Contraseña</label>
+            <input id="password" name="password" type="password" required class="mt-1 w-full px-3 py-2 border border-purple-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500">
+        </div>
+        <button type="submit" class="w-full bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-700 hover:to-violet-700 text-white font-semibold py-2.5 rounded-lg shadow-sm transition">
+            Ingresar
+        </button>
+    </form>
+</div>
+{% endblock %}

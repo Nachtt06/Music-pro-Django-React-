@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% block title %}Integración Transporte API v1 - MusicPro{% endblock %}
+{% block content %}
+<div class="mb-6">
+    <h1 class="text-2xl font-bold text-slate-900">Integración Bidireccional con Transporte (/api/v1/)</h1>
+    <p class="text-sm text-slate-600">Prueba en vivo los 3 servicios donde Tienda actúa como Cliente hacia el sistema de tu compañera.</p>
+</div>
+
+<div class="bg-white p-5 rounded-xl border border-purple-200/80 shadow-sm mb-6">
+    <form method="POST" class="flex flex-wrap items-end gap-4">
+        {% csrf_token %}
+        <div class="flex-1 min-w-[260px]">
+            <label class="block text-xs font-bold uppercase text-purple-900 mb-1">URL Base del Servidor Transporte (IP de tu compañera)</label>
+            <input type="text" name="transporte_url" value="{{ transporte_url }}" placeholder="http://192.168.100.27:8000" class="w-full px-3 py-2 border border-purple-200 rounded-lg text-sm">
+        </div>
+        <button type="submit" name="guardar_url" class="bg-[#2b174d] hover:bg-[#3b1d6e] text-white px-4 py-2 rounded-lg text-sm font-medium">
+            Guardar URL
+        </button>
+    </form>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+    <div class="bg-white p-5 rounded-xl border border-purple-200/80 shadow-sm">
+        <div class="flex justify-between items-center mb-3">
+            <h2 class="font-bold text-slate-900">1. Consultar Vehículos Disponibles (GET)</h2>
+            <span class="text-xs font-mono bg-purple-100 text-purple-800 px-2 py-0.5 rounded">/api/v1/vehiculos/disponibles/</span>
+        </div>
+        <form method="POST">
+            {% csrf_token %}
+            <input type="hidden" name="accion" value="consultar_vehiculos">
+            <button type="submit" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg text-sm font-medium">
+                Consultar Transporte
+            </button>
+        </form>
+        {% if vehiculos_resp %}
+            <pre class="mt-4 bg-[#1e1035] text-purple-200 p-3 rounded-lg text-xs overflow-x-auto">{{ vehiculos_resp }}</pre>
+        {% endif %}
+    </div>
+
+    <div class="bg-white p-5 rounded-xl border border-purple-200/80 shadow-sm">
+        <div class="flex justify-between items-center mb-3">
+            <h2 class="font-bold text-slate-900">3. Seguimiento de Envío (GET)</h2>
+            <span class="text-xs font-mono bg-purple-100 text-purple-800 px-2 py-0.5 rounded">/api/v1/envios/&lt;id&gt;/seguimiento/</span>
+        </div>
+        <form method="POST" class="flex gap-2">
+            {% csrf_token %}
+            <input type="hidden" name="accion" value="consultar_seguimiento">
+            <input type="text" name="envio_id" placeholder="Ej: 78 o ENV-1" required class="flex-1 px-3 py-2 border border-purple-200 rounded-lg text-sm">
+            <button type="submit" class="bg-violet-600 hover:bg-violet-700 text-white px-4 py-2 rounded-lg text-sm font-medium">
+                Rastrear
+            </button>
+        </form>
+        {% if seguimiento_resp %}
+            <pre class="mt-4 bg-[#1e1035] text-purple-200 p-3 rounded-lg text-xs overflow-x-auto">{{ seguimiento_resp }}</pre>
+        {% endif %}
+    </div>
+</div>
+
+<div class="bg-white p-6 rounded-xl border border-purple-200/80 shadow-sm">
+    <div class="flex justify-between items-center mb-4">
+        <h2 class="font-bold text-slate-900">2. Gestión de Despachos de Tienda y Solicitud de Envío (POST)</h2>
+        <span class="text-xs font-mono bg-fuchsia-100 text-fuchsia-800 px-2 py-0.5 rounded">POST /api/v1/solicitudes-envio/</span>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+            <thead class="bg-purple-50/80 border-b border-purple-200 text-purple-900">
+                <tr>
+                    <th class="py-2 px-3">Venta ID</th>
+                    <th class="py-2 px-3">Cliente</th>
+                    <th class="py-2 px-3">Dirección</th>
+                    <th class="py-2 px-3">Estado Despacho</th>
+                    <th class="py-2 px-3">Código Envío</th>
+                    <th class="py-2 px-3">Acción</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for v in ventas %}
+                <tr class="border-b border-purple-100">
+                    <td class="py-2.5 px-3 font-bold">#{{ v.id }}</td>
+                    <td class="py-2.5 px-3">{{ v.cliente.nombre }}</td>
+                    <td class="py-2.5 px-3">{{ v.cliente.direccion }}</td>
+                    <td class="py-2.5 px-3">
+                        <span class="px-2 py-0.5 rounded text-xs font-semibold
+                            {% if v.estado_despacho == 'ENTREGADO' %}bg-emerald-100 text-emerald-800
+                            {% elif v.estado_despacho == 'EN_RUTA' %}bg-purple-100 text-purple-800
+                            {% else %}bg-amber-100 text-amber-800{% endif %}">
+                            {{ v.get_estado_despacho_display }}
+                        </span>
+                    </td>
+                    <td class="py-2.5 px-3 font-mono text-xs">{{ v.codigo_envio_transporte|default:"-" }}</td>
+                    <td class="py-2.5 px-3">
+                        <form method="POST" class="inline">
+                            {% csrf_token %}
+                            <input type="hidden" name="accion" value="solicitar_envio">
+                            <input type="hidden" name="venta_id" value="{{ v.id }}">
+                            <button type="submit" class="bg-gradient-to-r from-purple-600 to-fuchsia-600 hover:from-purple-700 hover:to-fuchsia-700 text-white px-3 py-1 rounded text-xs font-medium">
+                                Solicitar Envío a Transporte
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}MusicPro - Tienda & API{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-br from-purple-50 via-violet-50/70 to-fuchsia-50/50 text-slate-800 min-h-screen flex flex-col">
+    <nav class="bg-gradient-to-r from-[#1e1035] via-[#2b174d] to-[#3b1d6e] text-white shadow-lg border-b border-purple-800/40">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap justify-between items-center gap-4">
+            <a href="{% url 'home' %}" class="text-xl font-bold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-purple-300 to-fuchsia-300">MusicPro</a>
+            <div class="flex flex-wrap items-center gap-4 text-sm">
+                <a href="{% url 'home' %}" class="hover:text-purple-300 transition">Catálogo</a>
+                <a href="{% url 'ver_carrito' %}" class="hover:text-purple-300 font-medium transition">
+                    Carrito / Pagar
+                </a>
+                {% if request.session.rol == 'admin' %}
+                    <a href="{% url 'gestion_inventario' %}" class="hover:text-purple-300 transition">Inventario CRUD</a>
+                    <a href="{% url 'reportes' %}" class="hover:text-purple-300 transition">Reportes</a>
+                    <a href="{% url 'integracion_transporte' %}" class="bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-500 hover:to-violet-500 px-3 py-1.5 rounded font-medium shadow-sm transition">Transporte (API v1)</a>
+                {% endif %}
+                {% if request.session.usuario_id %}
+                    <span class="text-purple-200/80">Hola, {{ request.session.usuario_nombre }}</span>
+                    <a href="{% url 'logout' %}" class="text-rose-300 hover:text-rose-200 transition">Salir</a>
+                {% else %}
+                    <a href="{% url 'login' %}" class="bg-purple-800/70 hover:bg-purple-700 px-3 py-1.5 rounded border border-purple-600/40 transition">Iniciar Sesión</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-6xl w-full mx-auto px-4 py-8 flex-1">
+        {% if messages %}
+            <div class="mb-6 space-y-2">
+                {% for message in messages %}
+                    <div class="p-3 rounded-lg border {% if message.tags == 'error' %}bg-rose-50 border-rose-300 text-rose-800{% else %}bg-purple-100/80 border-purple-300 text-purple-900{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

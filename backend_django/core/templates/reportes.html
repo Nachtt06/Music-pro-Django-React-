@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block title %}Reportes Ejecutivos - MusicPro{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold text-slate-900 mb-6">Panel de Reportes ORM</h1>
+
+<div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+    <div class="bg-white p-5 rounded-xl border border-purple-200/80 shadow-sm">
+        <p class="text-xs text-slate-500 uppercase font-semibold">Total Productos</p>
+        <p class="text-3xl font-bold text-purple-600 mt-1">{{ total_productos }}</p>
+    </div>
+    <div class="bg-white p-5 rounded-xl border border-purple-200/80 shadow-sm">
+        <p class="text-xs text-slate-500 uppercase font-semibold">Unidades en Stock</p>
+        <p class="text-3xl font-bold text-slate-900 mt-1">{{ stock_total }}</p>
+    </div>
+    <div class="bg-white p-5 rounded-xl border border-purple-200/80 shadow-sm">
+        <p class="text-xs text-slate-500 uppercase font-semibold">Ventas Pagadas</p>
+        <p class="text-3xl font-bold text-slate-900 mt-1">{{ total_ventas }}</p>
+    </div>
+    <div class="bg-white p-5 rounded-xl border border-purple-200/80 shadow-sm">
+        <p class="text-xs text-slate-500 uppercase font-semibold">Recaudación Total</p>
+        <p class="text-3xl font-bold text-fuchsia-600 mt-1">${{ recaudacion_total }}</p>
+    </div>
+</div>
+
+<div class="bg-white p-6 rounded-xl border border-purple-200/80 shadow-sm mb-6">
+    <h2 class="text-lg font-bold mb-4">Top Productos Vendidos (ORM annotate + Sum)</h2>
+    <table class="w-full text-left text-sm">
+        <thead class="bg-purple-50/80 text-purple-900 border-b border-purple-200">
+            <tr>
+                <th class="py-2 px-3">SKU</th>
+                <th class="py-2 px-3">Producto</th>
+                <th class="py-2 px-3">Unidades Vendidas</th>
+                <th class="py-2 px-3">Ingreso Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in top_productos %}
+            <tr class="border-b border-purple-100">
+                <td class="py-2 px-3 font-mono text-purple-700">{{ item.producto__sku }}</td>
+                <td class="py-2 px-3">{{ item.producto__nombre }}</td>
+                <td class="py-2 px-3 font-semibold">{{ item.total_unidades }}</td>
+                <td class="py-2 px-3 text-purple-700 font-semibold">${{ item.ingreso_total }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="bg-white p-6 rounded-xl border border-purple-200/80 shadow-sm">
+    <h2 class="text-lg font-bold mb-4">Historial de Órdenes y Estado de Despacho</h2>
+    <table class="w-full text-left text-sm">
+        <thead class="bg-purple-50/80 text-purple-900 border-b border-purple-200">
+            <tr>
+                <th class="py-2 px-3">Orden</th>
+                <th class="py-2 px-3">Cliente</th>
+                <th class="py-2 px-3">Medio Pago</th>
+                <th class="py-2 px-3">Total</th>
+                <th class="py-2 px-3">Estado Despacho</th>
+                <th class="py-2 px-3">Boleta</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for v in ventas %}
+            <tr class="border-b border-purple-100">
+                <td class="py-2 px-3 font-bold">#{{ v.id }}</td>
+                <td class="py-2 px-3">{{ v.cliente.nombre }}</td>
+                <td class="py-2 px-3">{{ v.metodo_pago }}</td>
+                <td class="py-2 px-3 font-semibold">${{ v.total }}</td>
+                <td class="py-2 px-3">{{ v.get_estado_despacho_display }}</td>
+                <td class="py-2 px-3"><a href="{% url 'detalle_boleta' v.id %}" class="text-purple-600 hover:underline font-medium">Ver</a></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
