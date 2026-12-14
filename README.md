@@ -38,10 +38,6 @@ Al cambiar de red (por ejemplo, al conectarse al Wi-Fi de INACAP), la dirección
 
 ## 4. Puesta en Marcha Paso a Paso
 
-### Base de Datos (MySQL con XAMPP y HeidiSQL)
-1. Inicia **MySQL** en **XAMPP Control Panel** (puerto `3306`).
-2. En **HeidiSQL**, conecta a `127.0.0.1` (`root`, sin clave, puerto `3306`) y verifica que exista la base de datos `musicpro_db` (si ya existe de versiones anteriores como `v4`, se conserva).
-
 ### Backend Django
 ```bash
 cd backend_django
@@ -64,8 +60,8 @@ Se abre en `http://localhost:5173/`.
 
 ---
 
-## 5. Código de Conexión para Compartir con Isidora
-Reemplaza `<TU_IP_WIFI>` por tu `Dirección IPv4` actual del adaptador Wi-Fi obtenida con `ipconfig`:
+## 5. Código de Conexión para Compartir 
+Reemplazar `<TU_IP_WIFI>` por `Dirección IPv4` actual del adaptador Wi-Fi obtenida con `ipconfig`:
 
 ```python
 import requests
